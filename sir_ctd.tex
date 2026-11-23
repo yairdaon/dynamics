@@ -49,13 +49,13 @@ constant.
 \subsection{$R_0$ for an SIR model with demographics}
 With demography, an infected individual leaves the infected class
 either by recovering (rate $\gamma$) or by dying (rate $\mu$),
-independently. Recall that \emph{minimum} of two independent
+independently. Recall that the \emph{minimum} of two independent
 exponentials is exponential with the sum of rates, so the time spent
 infected is $\text{Exp}(\gamma+\mu)$.
 
 Using the same interpretation as before, $R_0$ is (contacts during
 infection) $\times$ (transmission probability per contact). The mean
-infectious period $1/(\gamma+\mu)$ so:
+infectious period is $1/(\gamma+\mu)$ so:
 \[
 R_0 = \frac{\beta}{\gamma + \mu}.
 \]
@@ -87,10 +87,10 @@ Recall the model with demography:
 \dot R &= \gamma I - \mu R.
 \end{align*}
 Set all three derivatives to zero. From $\dot I=0$:
-$I[\beta S-(\gamma+\mu)]=0$, so either $I=0$ $I>0$.
+$I[\beta S-(\gamma+\mu)]=0$, so either $I=0$ or $I>0$.
 
-\paragraph{Disease-free equilibrium (DFE).} In this case $I=0$, and then $\dot S=\mu(1-S)=0$
-forces $S=1$. Other compartments are empty.
+\paragraph{Disease-free equilibrium (DFE).} In this case $I^*=0$, and then $\dot S=\mu(1-S^*)=0$
+forces $S^*=1$.
 
 \paragraph{Endemic equilibrium (EE).} Take $\dot I=0$ and $I > 0$. Then
 \[
@@ -155,9 +155,9 @@ Now, our goal is to linearize a dynamical system
 \[
 \begin{pmatrix} \dot x \\ \dot y \end{pmatrix} = \begin{pmatrix} f(x,y) \\ g(x,y) \end{pmatrix}
 \]
-using the Jacobian. We write $x = x^* + \delta x$ and $y^* = y +
-\delta y$ for an equilibrium point $(x^*,y^*)$ that satistifes
-$f(x^*,y^*=g(x^*,y^*)=0$.  Then
+using the Jacobian. We write $x = x^* + \delta x$ and $y = y^* +
+\delta y$ for an equilibrium point $(x^*,y^*)$ that satisfies
+$f(x^*,y^*)=g(x^*,y^*)=0$.  Then
 
 \begin{align*}
   \begin{pmatrix}\dot{\delta x}\\ \dot{\delta y}\end{pmatrix}
@@ -182,14 +182,47 @@ So to summarize:
 \]
 Near an equilibrium, the dynamics of a small perturbation are
 approximately \emph{linear}. The \emph{qualitative} behavior around an
-equilibrium is detrmined by the Jacobian.
+equilibrium is determined by the Jacobian.
 
 \paragraph{Why is this useful?}
 Stability of an equilibrium is determined by its eigenvalues. From the
 classification of linear systems, all eigenvalues have to have negative
 real part for an equilibrium to be stable.
 
-\subsection{Linearization of SIR model}
+\subsection{Linearization of basic SIR model}
+Here the variables are $S$ and $I$:
+\begin{align*}
+\dot S &= f(S,I) := -\beta SI \\
+\dot I &= g(S,I) := \beta SI - \gamma I\\ 
+\end{align*}
+The Jacobian is
+\[
+J(S,I) = \begin{pmatrix} -\beta I & -\beta S \\ \beta I & \beta S - \gamma \end{pmatrix}.
+\]
+
+We take $I^*=0$ since we are interested in the DFE. Then $\det
+J(S^*,I^*) = 0 = \lambda_1\lambda_2$ and $\operatorname{tr}J(S^*,I^*) =\beta S^*
+-\gamma = \lambda_1 + \lambda_2$. Eigenvalues are $\lambda_1=0$ and
+$\lambda_2 =\beta S^* -\gamma$. So whenever $S^* > \gamma/\beta =
+1/R_0$ the DFE is unstable, and whenever $S^* < 1/R_0$ it is attracting.
+
+Figure~\ref{fig:sir_phase_portrait} shows the phase portrait in the
+$(S,I)$ plane for $R_0>1$ and $R_0<1$. For $R_0>1$ a trajectory
+starting at $S\approx 1$ starts with an increase in $I$ corresponding
+to an outbreak. This stops at $S=\gamma/\beta$ where $\dot I=I(\beta
+S-\gamma)=0$. For $R_0<1$, $\dot I<0$ everywhere and $I$ decreases
+monotonically.
+
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{visualizations/sir_phase_portrait.pdf}
+\caption{Phase portraits of the basic SIR model in the $(S,I)$ plane,
+  for $R_0=2>1$ (left) and $R_0=0.5<1$ (right). Red dashed: the
+  threshold $S=\gamma/\beta$.}\label{fig:sir_phase_portrait}
+\end{figure}
+
+\subsection{Linearization of SIR model with demographics}
 Here the variables are $S$ and $I$:
 \begin{align*}
 \dot S &= f(S,I) := \mu(1-S)-\beta SI \\
@@ -199,37 +232,65 @@ The Jacobian is
 \[
 J(S,I) = \begin{pmatrix} -\mu-\beta I & -\beta S \\ \beta I & \beta S-(\gamma+\mu) \end{pmatrix}.
 \]
-
+We find
+\begin{align}\label{eq:jacobian}
+  \begin{split}
+  \lambda_1\lambda_2 &= \det J(S,I) \\
+  &= (\mu + \beta I)(\gamma + \mu - \beta S) +
+  \beta^2 SI \\
+  &= \mu(\gamma+\mu)- \mu \beta S + \beta I ( \gamma + \mu).\\
+  \lambda_1 + \lambda_2 &= \operatorname{tr}J(S,I) \\
+  &= \beta (S-I) -\gamma - 2\mu
+  \end{split}
+\end{align}
 
 \subsubsection{Linearization around the disease-free equilibrium (DFE)}
 In the disease-free equilibrium $I^*=0$ and $S^*=1$:
 \[
 J(S^*, I^*) = \begin{pmatrix} -\mu & -\beta \\ 0 & \beta-(\gamma+\mu) \end{pmatrix}
 \]
-Eigenvalues are:
+
+Eq.~\eqref{eq:jacobian} implies that $\lambda_1\lambda_2 = \mu
+(\gamma+\mu)-\mu\beta$ and $\lambda_1 + \lambda_2 = \beta
+-\gamma-2\mu$. Therefore:
 \[
-\lambda_1 = -\mu, \qquad \lambda_2 = \beta-(\gamma+\mu) = (\gamma+\mu)(R_0-1).
+\lambda_1 = -\mu, \qquad \lambda_2 = \beta-(\gamma+\mu) =
+(\gamma+\mu)(R_0-1).
 \]
 $\lambda_1<0$ always; $\lambda_2<0 \iff R_0<1$. So the disease-free
 equilibrium is stable iff $R_0<1$.
+
 
 \subsubsection{Linearization around the endemic equilibrium (EE)}
 In the endemic equilibrium,
 \[
 (S^*,I^*,R^*) =
 \left(\frac{1}{R_0},\ \ \frac{\mu}{\gamma+\mu}\Big(1-\frac{1}{R_0}\Big),\ \ \frac{\gamma}{\gamma+\mu}\Big(1-\frac{1}{R_0}\Big)\right).
- \]
-$\beta S^*=\gamma+\mu$ and $\beta
-I^*=\mu(R_0-1)$ and the Jacobian becomes
-\[
-J(S^*,I^*) = \begin{pmatrix} -\mu R_0 & -(\gamma+\mu) \\ \mu(R_0-1) & 0 \end{pmatrix},
-\qquad
-\operatorname{tr}J(S^*,I^*) = -\mu R_0, \qquad \det J(S^*,I^*) = \mu(\gamma+\mu)(R_0-1).
 \]
-For a $2\times 2$ matrix, both eigenvalues have negative real part iff
-$\operatorname{tr}<0$ and $\det>0$. Here $\operatorname{tr}J^*<0$
-always, and $\det J^*>0 \iff R_0>1$. So whenever the endemic
-equilibrium exists ($R_0>1$), it is automatically stable.
+By eq.~\eqref{eq:jacobian}, $\lambda_1 + \lambda_2 = -\mu R_0$ and
+$\lambda_1\lambda_2 = \mu(\gamma+\mu)(R_0-1)$. From the quadratic equation:
+\[
+\lambda_{1,2} = \frac{\mu R_0 \pm \sqrt{\mu^2R_0^2 - 4\mu(\gamma + \mu)(R_0-1)}}{2}
+\]
+For typical infections $\mu \ll \gamma$ so the square root is
+dominated by $\gamma$ whenever $R_0 >1$ and we have complex
+eigenvalues. The real part is negative since
+$\operatorname{tr}J<0$. So whenever the endemic equilibrium exists
+($R_0>1$), it is stable and approached via damped oscillations.
 
-\paragraph{Summary.}
-$R_0<1 \Rightarrow$ disease-free equilibrium is stable. $R_0>1 \Rightarrow$ endemic equilibrium is stable.
+\paragraph{Summary of equilibrium analysis of SIR model with demographics.}
+$R_0<1 \Rightarrow$ disease-free equilibrium is stable. $R_0>1
+\Rightarrow$ endemic equilibrium is
+stable. Figure~\ref{fig:sir_dfe_phase_portrait} shows phase portraits
+of the SIR model with demographics. Whenever $R_0>1$, the DFE is a
+saddle and the endemic equilibrium is a stable spiral. Whenever
+$R_0<1$, the DFE is the only equilibrium and is stable.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{visualizations/sir_dfe_phase_portrait.pdf}
+\caption{Phase portraits of the SIR model with demographics, for
+  $R_0=2>1$ (left) and $R_0=0.5<1$ (right). Dots mark the
+  equilibria.}\label{fig:sir_dfe_phase_portrait}
+\end{figure}
+

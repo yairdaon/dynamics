@@ -28,7 +28,7 @@ def euler(beta, gamma, dt, n):
 \section{Incidence vs.~prevalence}
 $I_t$ is the per-capita \emph{prevalence}: the proportion infected at
 a time $t$. Surveillance rarely measures prevalence. Instead,
-surveillance efforts reoirt \emph{incidence}: the number of \emph{new}
+surveillance efforts report \emph{incidence}: the number of \emph{new}
 infections over a reporting interval, e.g.\ a week:
 
 \begin{definition}
@@ -38,7 +38,7 @@ of new infections:
 \text{Incidence}(t) = N \int_{t-\Delta t}^{t} \lambda_s\, S_s \, ds.
 \]
 \end{definition}
-Tyically we normalize to find the \emph{per-capita} incidence
+Typically we normalize to find the \emph{per-capita} incidence
 
 \begin{lstlisting}
 import numpy as np
@@ -66,11 +66,11 @@ def incidence_euler(beta, gamma, dt, k, n):
 Note: since the Euler time step (e.g.~day) may differ from the
 sampling rate\footnote{To be precise, the Euler step may differ from
 the \emph{inverse} of the sampling rate.} (e.g.~one week) we had to
-implement another loop that rubs over $0,...,k$.
+implement another loop that runs over $0,...,k$.
 
 \section{Log-transformations}
 
-Working with $\log$ variables is more stable numeically. We can easily
+Working with $\log$ variables is more stable numerically. We can easily
 find that
 
 \begin{align*}
@@ -95,8 +95,8 @@ def log_euler(beta, gamma, dt, n):
         # Euler's method: new state = old state + rate * step size
         logS[t + 1] = logS[t] + dlogS * dt
         logI[t + 1] = logI[t] + dlogI * dt
-        
-    return S, I
+
+    return np.exp(logS), np.exp(logI)
 \end{lstlisting}
 
 
