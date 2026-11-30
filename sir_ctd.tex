@@ -37,7 +37,10 @@ R_0 = \frac{\beta}{\gamma}
 We want to include births and deaths in our model. Individuals are
 born into the susceptible class $S$ at rate $\mu$ and die at the same
 per-capita rate $\mu$ from every class, so population size is still
-fixed. The new equations are
+fixed\footnote{Had the population size not been fixed we would not
+have any interesting equilibria since population would either explode,
+or decay to zero.}. The equations for the SIR model with demographics
+are
 \begin{align*}
 \dot S &= \mu - \beta S I - \mu S, \\
 \dot I &= \beta S I - \gamma I -\mu I, \\
@@ -49,9 +52,10 @@ constant.
 \subsection{$R_0$ for an SIR model with demographics}
 With demography, an infected individual leaves the infected class
 either by recovering (rate $\gamma$) or by dying (rate $\mu$),
-independently. Recall that the \emph{minimum} of two independent
-exponentials is exponential with the sum of rates, so the time spent
-infected is $\text{Exp}(\gamma+\mu)$.
+independently. Recall from Proposition~\ref{prop:min exp} that the
+\emph{minimum} of two independent exponentials is exponential with the
+sum of rates. Therefore, the time spent infected is
+$\text{Exp}(\gamma+\mu)$.
 
 Using the same interpretation as before, $R_0$ is (contacts during
 infection) $\times$ (transmission probability per contact). The mean
@@ -218,7 +222,7 @@ monotonically.
 \centering
 \includegraphics[width=\linewidth]{visualizations/sir_phase_portrait.pdf}
 \caption{Phase portraits of the basic SIR model in the $(S,I)$ plane,
-  for $R_0=2>1$ (left) and $R_0=0.5<1$ (right). Red dashed: the
+  for $R_0=2$ (left) and $R_0=0.5$ (right). Red dashed: the
   threshold $S=\gamma/\beta$.}\label{fig:sir_phase_portrait}
 \end{figure}
 
@@ -270,13 +274,13 @@ In the endemic equilibrium,
 By eq.~\eqref{eq:jacobian}, $\lambda_1 + \lambda_2 = -\mu R_0$ and
 $\lambda_1\lambda_2 = \mu(\gamma+\mu)(R_0-1)$. From the quadratic equation:
 \[
-\lambda_{1,2} = \frac{\mu R_0 \pm \sqrt{\mu^2R_0^2 - 4\mu(\gamma + \mu)(R_0-1)}}{2}
+\lambda_{1,2} = \frac{-\mu R_0 \pm \sqrt{\mu^2R_0^2 - 4\mu(\gamma + \mu)(R_0-1)}}{2}
 \]
 For typical infections $\mu \ll \gamma$ so the square root is
 dominated by $\gamma$ whenever $R_0 >1$ and we have complex
-eigenvalues. The real part is negative since
-$\operatorname{tr}J<0$. So whenever the endemic equilibrium exists
-($R_0>1$), it is stable and approached via damped oscillations.
+eigenvalues with negative real part. So whenever the endemic
+equilibrium exists ($R_0>1$), it is stable and approached via damped
+oscillations.
 
 \paragraph{Summary of equilibrium analysis of SIR model with demographics.}
 $R_0<1 \Rightarrow$ disease-free equilibrium is stable. $R_0>1
@@ -290,7 +294,87 @@ $R_0<1$, the DFE is the only equilibrium and is stable.
 \centering
 \includegraphics[width=\linewidth]{visualizations/sir_dfe_phase_portrait.pdf}
 \caption{Phase portraits of the SIR model with demographics, for
-  $R_0=2>1$ (left) and $R_0=0.5<1$ (right). Dots mark the
+  $R_0=2$ (left) and $R_0=0.5$ (right). Dots mark the
   equilibria.}\label{fig:sir_dfe_phase_portrait}
 \end{figure}
+
+
+
+\section{A driven epidemic model}
+Many infectious diseases are seasonal (e.g.~measles and influenza),
+since transmission varies in time. We let $\beta$ vary
+periodically in time:
+\[
+\beta_t = \beta_0\big(1+\beta_1\cos(2\pi t)\big),
+\]
+This is a \emph{driven}, or \emph{forced} system, with $t$ in years,
+$\beta_0>0$ the baseline transmission rate, and $\beta_1\in[0,1)$ the
+amplitude of seasonal forcing. Substituting into the demographic SIR
+system:
+\begin{align*}
+\dot S &= \mu(1-S) - \beta_t\, S I, \\
+\dot I &= \beta_t\, S I - (\gamma+\mu) I, \\
+\dot R &= \gamma I - \mu R.
+\end{align*}
+%% This is a purely deterministic system, driven by a perfectly periodic
+%% $\beta_t$, with no noise anywhere --- yet, for suitable parameters, it
+
+
+%% produces recurring outbreaks that are not all the same size:
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{visualizations/driven_sir.pdf}
+\caption{\label{fig:driven_sir}A biennial cycle: one large outbreak (red), one small (blue),
+repeating exactly every two years ($\log$ scale --- the small
+outbreaks are $\sim\!15\times$ smaller). Parameters: $\mu=0.02\,\text{yr}^{-1}$,
+$\gamma=365/13\,\text{yr}^{-1}$ (13-day infectious period), $R_0=17$
+(so $\beta_0=R_0(\gamma+\mu)\approx477.6\,\text{yr}^{-1}$),
+$\beta_1=0.185$.}
+\end{figure}
+
+%% \section{Adding an incubation stage: the SEIR model}
+%% The SIR model above has no incubation period: a susceptible becomes
+%% infectious immediately on contact. For measles this is unrealistic ---
+%% symptoms (and infectiousness) begin only $\sim\!8$--$12$ days after
+%% exposure. We add an \emph{exposed} (infected but not yet infectious)
+%% compartment $E$:
+%% \begin{align*}
+%% \dot S &= \mu(1-S) - \beta_t\, S I, \\
+%% \dot E &= \beta_t\, S I - (\mu+a) E, \\
+%% \dot I &= a E - (\mu+\gamma) I, \\
+%% \dot R &= \gamma I - \mu R,
+%% \end{align*}
+%% where $1/a$ is the mean latent period.
+
+\section{Units}
+Units are crucial in simulations and modeling. We first decide on time
+unit (e.g.~year, month, week) and then derive parameters
+accordingly. See Table~\ref{tab:units} for examples.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{l p{10.5cm}}
+\hline
+description & value \\
+\hline
+recovery rate &
+$\gamma = \frac{1}{13}\,\text{day}^{-1} = \frac{1}{13}\left(\frac{\text{year}}{365}\right)^{-1}= \frac{365}{13}\,\text{year}^{-1}$ \\
+%
+%
+%
+birth rate & 
+$\mu = \frac{1}{50}\,\text{year}^{-1} = \frac{1}{50}\big(365\,\text{day}\big)^{-1} = \frac{1}{18250}\,\text{day}^{-1}$ \\
+%
+%
+%
+contact rate &
+$\kappa = 10\,\text{day}^{-1} =10\left(\frac{\text{year}}{365}\right)^{-1} = 3650\,\text{year}^{-1}$
+\\ \hline
+\end{tabular}
+\caption{Converting parameter values between day and year units, by
+treating day and year as algebraic symbols (year $=$ $365\ \cdot$ day).}
+\label{tab:units}
+\end{table}
 

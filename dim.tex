@@ -42,16 +42,72 @@ scaling plateau here):
 $D_C\approx 2.33$, close to Olsen \& Schaffer's own estimate
 ($D_C\approx 2.52$ for this model).
 
-\section{Levina--Bickel MLE estimator}
+\section{The two nearest neighbours dimension}
+\paragraph{Setup.} For a point $i$, let $r_1 \le r_2 \le \dots$ be the sorted
+distances to its neighbours, $r_0 = 0$. The $l$-th shell has volume
+\begin{equation}
+  \Delta v_l = \omega_d \left( r_l^d - r_{l-1}^d \right),
+\end{equation}
+where $\omega_d$ is the volume of the unit $d$-ball and $d$ is the local
+(intrinsic) dimension.
 
-A second estimator, from the spacing of the $k$ nearest neighbors.
-For point $x_i$ with neighbor distances $T_1(x_i)\le\cdots\le T_k(x_i)$:
-\[
-\hat m_k(x_i) = \left[\frac{1}{k-1}\sum_{j=1}^{k-1}
-\log\frac{T_k(x_i)}{T_j(x_i)}\right]^{-1}.
-\]
-Average $\hat m_k(x_i)$ over $i$ and over a range of $k$ (here
-$k=10,\dots,20$) for stability (Levina \& Bickel, 2004). On the same
-attractor: $\hat D_{\mathrm{MLE}}\approx 2.48$ --- consistent with
-$D_C$ above.
+\paragraph{Step 1: shell volumes are exponential.} Assume the density $\rho$
+is constant around $i$, so neighbours form a homogeneous Poisson process.
+Then $P(\text{no point in volume } v) = e^{-\rho v}$, and by independent
+increments
+\begin{equation}
+  \Delta v_1, \Delta v_2, \dots \overset{\text{iid}}{\sim} \mathrm{Exp}(\rho),
+  \qquad p(v) = \rho e^{-\rho v}.
+\end{equation}
+
+\paragraph{Step 2: the ratio is density-free.} Let $R = \Delta v_2 / \Delta v_1$.
+\begin{equation}
+  P(R \le r) = \int_0^\infty \rho e^{-\rho v_1}
+  \left( 1 - e^{-\rho r v_1} \right) dv_1 = 1 - \frac{1}{1+r},
+  \qquad g(R) = \frac{1}{(1+R)^2}.
+\end{equation}
+
+\paragraph{Step 3: change of variables to $\mu = r_2/r_1$.}
+\begin{equation}
+  R = \frac{\omega_d (r_2^d - r_1^d)}{\omega_d r_1^d} = \mu^d - 1,
+  \qquad \mu \in [1,\infty),
+\end{equation}
+so, with $dR/d\mu = d\mu^{d-1}$,
+\begin{equation}
+  f(\mu) = g(\mu^d - 1)\,\frac{dR}{d\mu} = d\,\mu^{-d-1}, \qquad
+  F(\mu) = 1 - \mu^{-d}.
+\end{equation}
+Thus $\mu \sim \mathrm{Pareto}(d)$, equivalently $\log\mu \sim \mathrm{Exp}(d)$,
+independent of $\rho$ and $\omega_d$.
+
+\paragraph{Step 4: estimator.} Linearising the CDF,
+\begin{equation}
+  -\log\left( 1 - F(\mu) \right) = d \log \mu .
+\end{equation}
+Given $\mu_1,\dots,\mu_N$, sort them, set
+$F^{\mathrm{emp}}(\mu_{(i)}) = i/N$, discard the largest $10\%$, and fit a line
+through the origin to $\{(\log\mu_i,\, -\log(1 - F^{\mathrm{emp}}(\mu_i)))\}$;
+the slope is $\hat d$. Alternatively, the maximum-likelihood estimate is
+\begin{equation}
+  \hat d_{\mathrm{ML}} = \frac{N}{\sum_{i=1}^N \log \mu_i}.
+\end{equation}
+
+\paragraph{Assumption.} The density only needs to be roughly constant out to
+$r_2$, the smallest neighbourhood the method can use.
+
+
+
+
+%% \section{Levina--Bickel MLE estimator}
+
+%% A second estimator, from the spacing of the $k$ nearest neighbors.
+%% For point $x_i$ with neighbor distances $T_1(x_i)\le\cdots\le T_k(x_i)$:
+%% \[
+%% \hat m_k(x_i) = \left[\frac{1}{k-1}\sum_{j=1}^{k-1}
+%% \log\frac{T_k(x_i)}{T_j(x_i)}\right]^{-1}.
+%% \]
+%% Average $\hat m_k(x_i)$ over $i$ and over a range of $k$ (here
+%% $k=10,\dots,20$) for stability (Levina \& Bickel, 2004). On the same
+%% attractor: $\hat D_{\mathrm{MLE}}\approx 2.48$ --- consistent with
+%% $D_C$ above.
 

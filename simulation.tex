@@ -11,9 +11,9 @@ then repeat. For an SIR system, $x_t = (S,I,R)$:
 \begin{lstlisting}
 import numpy as np
 
-def euler(beta, gamma, dt, n):
+def euler(S0, I0, beta, gamma, dt, n):
     S, I = np.zeros(n), np.zeros(n)
-    S[0], I[0] = 0.99, 0.01
+    S[0], I[0] = S0, I0
     for t in range(n - 1):
         dS =  - beta * S[t] * I[t]
         dI = beta * S[t] * I[t] - gamma * I[t]
@@ -25,11 +25,23 @@ def euler(beta, gamma, dt, n):
     return S, I
 \end{lstlisting}
 
+Figure~\ref{fig:euler_basic} shows $I$ computed this way, for three
+step sizes.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.6\linewidth]{visualizations/euler_basic.pdf}
+\caption{\label{fig:euler_basic}Euler's method applied to the basic
+  SIR model, with $dt=8,\,1,\,1/10$
+  days. $\gamma=1/13\,\text{day}^{-1}$, $R_0=3$, $S_0=0.99$,
+  $I_0=0.01$.}
+\end{figure}
+
 \section{Incidence vs.~prevalence}
 $I_t$ is the per-capita \emph{prevalence}: the proportion infected at
-a time $t$. Surveillance rarely measures prevalence. Instead,
-surveillance efforts report \emph{incidence}: the number of \emph{new}
-infections over a reporting interval, e.g.\ a week:
+a time $t$. Surveillance efforts typically report \emph{incidence}:
+the number of \emph{new} infections over a reporting interval, e.g.\ a
+week:
 
 \begin{definition}
 The \emph{incidence} over an interval $[t-\Delta t,\,t]$ is the number
@@ -38,17 +50,59 @@ of new infections:
 \text{Incidence}(t) = N \int_{t-\Delta t}^{t} \lambda_s\, S_s \, ds.
 \]
 \end{definition}
-Typically we normalize to find the \emph{per-capita} incidence
+\noindent Several comments are in order:
+\begin{itemize}
+  \item Our integration variable is $s$ and not $t$ since in this
+    example $t$ is fixed whereas $s$ varies across the interval
+    $[t-\Delta t, t]$.
+  \item $N$ denotes population size;
+  \item $\lambda_t$ denotes the force of infection at time $t$;
+  \item $S(t)$ denotes the \emph{fraction} of
+    susceptibles in the population at time $t$;
+\end{itemize}
+Thus, for our SIR models, we
+have $\lambda_t = \beta I(t)$ and the incidence is simply
+\[
+N \int_{t-\Delta t}^t\beta S(s) I(s) ds.  
+\]
+
+We can find the incidence via
+\begin{lstlisting}
+import numpy as np
+
+def incidence_euler(S0, I0, beta, gamma, dt, n):
+    S, I = S0, I0
+    incidence = np.zeros(n)
+ 
+    for t in range(n-1):
+        new_infections = beta * S * I
+        dS =  - new_infections
+        dI = new_infections - gamma * I
+
+        # Euler's method: new state = old state + rate * step size
+        S += dS * dt
+        I +=  dI * dt
+
+        # Accumulate new infections
+        incidence[t+1] += new_infections * dt 
+        
+    return incidence
+\end{lstlisting}
+
+There is a problem though: it is likely that the Euler step $dt$ will
+have to be small (e.g.~$\frac{1}{10}\text{day}$) compared to the
+length of the sampling interval $\Delta t$ (e.g.~one week). We can fix
+this easily by adding an extra loop.
 
 \begin{lstlisting}
 import numpy as np
 
-def incidence_euler(beta, gamma, dt, k, n):
-    S, I = 0.99, 0.01
+def incidence_euler_with_subsampling(S0, I0, beta, gamma, dt, n, k):
+    S, I = S0, I0
     incidence = np.zeros(n)
  
     for t in range(n-1):
-        for s in range(k):
+        for _ in range(k):
             new_infections = beta * S * I
             dS =  - new_infections
             dI = new_infections - gamma * I
@@ -58,36 +112,47 @@ def incidence_euler(beta, gamma, dt, k, n):
             I +=  dI * dt
 
             # Accumulate new infections
-            incidence[t+1] += new_infections * dt 
-        
+            incidence[t+1] += new_infections * dt
+
     return incidence
 \end{lstlisting}
 
-Note: since the Euler time step (e.g.~day) may differ from the
-sampling rate\footnote{To be precise, the Euler step may differ from
-the \emph{inverse} of the sampling rate.} (e.g.~one week) we had to
-implement another loop that runs over $0,...,k$.
+\section{Log-transformations}\label{sec:log-transformations}
+In Figure~\ref{fig:euler_instability} we compare two trajectories:
+$dt=0.5$ day vs.~$dt=15$ days. The step $I_{t+\Delta t} = I_t + (\beta
+S_t I_t - \gamma I_t)\Delta t$ may overshoot past zero. We can fix
+this by taking a smaller $dt$, or by a log-transformation, as we describe next.
 
-\section{Log-transformations}
-
-Working with $\log$ variables is more stable numerically. We can easily
-find that
-
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.6\linewidth]{visualizations/euler_instability.pdf}
+\caption{\label{fig:euler_instability}Euler's method with $dt=0.5$
+  days vs.\ $dt=15$ days. The large step overshoots
+  $I$. $\gamma=1/13\,\text{day}^{-1}$, $R_0=3$, $S_0=0.99$,
+  $I_0=0.01$.}
+\end{figure}
+In order to work with $\log$ we need to find their derivatives. We use
+the chain rule and the fact that $\frac{d\log x}{dx} = \frac{1}{x}$ to
+get:
+\[
+\dot{\log x} = \frac{d\log x}{dt} = \frac{d\log x}{dx}\frac{dx}{dt} = \frac{\dot{x}}{x}
+\]
+Then
 \begin{align*}
   \dot{\log(S)} &= \frac{1}{S} \dot{S}  \\
   &=  \frac{-\beta S I}{S} \\
   %&= -\beta I \\
   &= -\beta e^{\log(I)}\\ 
   \dot {\log(I)} &= \frac{\beta SI -\gamma I}{I} \\
-  &= -\beta e^{\log(S)} - \gamma.
+  &= \beta e^{\log(S)} - \gamma.
 \end{align*}
 
 \begin{lstlisting}
 import numpy as np
 
-def log_euler(beta, gamma, dt, n):
+def log_euler(S0, I0, beta, gamma, dt, n):
     logS, logI = np.zeros(n), np.zeros(n)
-    logS[0], logI[0] = np.log(0.99), np.log(0.01) 
+    logS[0], logI[0] = np.log(S0), np.log(I0)
     for t in range(n - 1):
         dlogS =  - beta * np.exp(logI[t])
         dlogI = beta * np.exp(logS[t]) - gamma 
@@ -98,7 +163,7 @@ def log_euler(beta, gamma, dt, n):
 
     return np.exp(logS), np.exp(logI)
 \end{lstlisting}
-
+Of course, we can also include subsampling if we so desire.
 
 
 %% \section{Observation noise and process noise}
@@ -119,80 +184,3 @@ def log_euler(beta, gamma, dt, n):
 %% From data alone, the two are often hard to tell apart --- a central
 %% difficulty in fitting epidemic models, and part of the motivation for
 %% the methods we turn to at the end of this chapter.
-
-\section{A driven epidemic model}
-
-Many infectious diseases are seasonal (e.g.~measles and influenza),
-since transmission varies in time. We let $\beta$ vary
-periodically in time:
-\[
-\beta_t = \beta_0\big(1+\beta_1\cos(2\pi t)\big),
-\]
-This is a \emph{driven}, or \emph{forced} system, with $t$ in years,
-$\beta_0>0$ the baseline transmission rate, and $\beta_1\in[0,1)$ the
-amplitude of seasonal forcing. Substituting into the demographic SIR
-system:
-\begin{align*}
-\dot S &= \mu(1-S) - \beta_t\, S I, \\
-\dot I &= \beta_t\, S I - (\gamma+\mu) I, \\
-\dot R &= \gamma I - \mu R.
-\end{align*}
-%% This is a purely deterministic system, driven by a perfectly periodic
-%% $\beta_t$, with no noise anywhere --- yet, for suitable parameters, it
-%% produces recurring outbreaks that are not all the same size:
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.8\linewidth]{visualizations/driven_sir.pdf}
-\caption{\label{fig:driven_sir}A biennial cycle: one large outbreak (red), one small (blue),
-repeating exactly every two years ($\log$ scale --- the small
-outbreaks are $\sim\!15\times$ smaller). Parameters: $\mu=0.02\,\text{yr}^{-1}$,
-$\gamma=365/13\,\text{yr}^{-1}$ (13-day infectious period), $R_0=17$
-(so $\beta_0=R_0(\gamma+\mu)\approx477.6\,\text{yr}^{-1}$),
-$\beta_1=0.185$.}
-\end{figure}
-
-%% \section{Adding an incubation stage: the SEIR model}
-%% The SIR model above has no incubation period: a susceptible becomes
-%% infectious immediately on contact. For measles this is unrealistic ---
-%% symptoms (and infectiousness) begin only $\sim\!8$--$12$ days after
-%% exposure. We add an \emph{exposed} (infected but not yet infectious)
-%% compartment $E$:
-%% \begin{align*}
-%% \dot S &= \mu(1-S) - \beta_t\, S I, \\
-%% \dot E &= \beta_t\, S I - (\mu+a) E, \\
-%% \dot I &= a E - (\mu+\gamma) I, \\
-%% \dot R &= \gamma I - \mu R,
-%% \end{align*}
-%% where $1/a$ is the mean latent period.
-
-\section{Units}
-Units are crucial in simulations and modeling. We first decide on time
-unit (e.g.~year, month, week) and then derive parameters
-accordingly. See Table~\ref{tab:units} for examples.
-
-\begin{table}[h]
-\centering
-\footnotesize
-\begin{tabular}{l p{10.5cm}}
-\hline
-description & value \\
-\hline
-recovery rate &
-$\gamma = \frac{1}{13}\,\text{day}^{-1} = \frac{1}{13}\left(\frac{\text{year}}{365}\right)^{-1}= \frac{365}{13}\,\text{year}^{-1}$ \\
-%
-%
-%
-birth rate & 
-$\mu = \frac{1}{50}\,\text{year}^{-1} = \frac{1}{50}\big(365\,\text{day}\big)^{-1} = \frac{1}{18250}\,\text{day}^{-1}$ \\
-%
-%
-%
-contact rate &
-$\kappa = 10\,\text{day}^{-1} =10\left(\frac{\text{year}}{365}\right)^{-1} = 3650\,\text{year}^{-1}$
-\\ \hline
-\end{tabular}
-\caption{Converting parameter values between day and year units, by
-treating day and year as algebraic symbols (day $=$ year$/365$).}
-\label{tab:units}
-\end{table}
