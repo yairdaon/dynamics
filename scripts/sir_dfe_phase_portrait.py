@@ -29,7 +29,11 @@ for ax, beta in zip(axes, cases):
     ax.streamplot(S, I, U_masked, V_masked, color="black", density=1.1,
                   linewidth=0.8, arrowsize=1.2)
 
-    ax.plot(1, 0, "o", color="black", ms=10, zorder=3)
+    # filled circle = stable equilibrium, open circle = unstable
+    dfe_stable = R0 < 1
+    ax.plot(1, 0, "o", ms=10, zorder=3,
+            mfc="black" if dfe_stable else "white",
+            mec="black", mew=2)
     if R0 > 1:
         S_star = 1 / R0
         I_star = mu / (gamma + mu) * (1 - 1 / R0)

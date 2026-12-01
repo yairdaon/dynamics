@@ -294,11 +294,29 @@ $R_0<1$, the DFE is the only equilibrium and is stable.
 \centering
 \includegraphics[width=\linewidth]{visualizations/sir_dfe_phase_portrait.pdf}
 \caption{Phase portraits of the SIR model with demographics, for
-  $R_0=2$ (left) and $R_0=0.5$ (right). Dots mark the
-  equilibria.}\label{fig:sir_dfe_phase_portrait}
+  $R_0=2$ (left) and $R_0=0.5$ (right). Dots mark the equilibria:
+  filled = stable, open = unstable.}\label{fig:sir_dfe_phase_portrait}
 \end{figure}
 
-
+\subsection{Bifurcations}
+Figure~\ref{fig:sir_bifurcation_comic} follows the disease-free and
+endemic equilibria as $R_0$ decreases through $1$. When the observed
+behavior changes qualitatively - we are observing a
+\emph{bifurcation}. Specifically, this is a \emph{transcritical}
+bifurcation.
+\begin{figure}[h]
+\begin{adjustwidth}{-0.75in}{-0.75in}
+\centering
+\includegraphics[width=\linewidth]{visualizations/sir_bifurcation_comic.pdf}
+\end{adjustwidth}
+\caption{Phase portraits of the SIR model with demographics as $R_0$
+  decreases through $1$. Physical trajectories in $S,I\ge 0$, $S+I\le
+  1$ are marked in black whereas unphysical trajectories are marked in
+  gray streamlines. Red circles are equilibria: full = stable, open =
+  unstable. The open marker in the rightmost panel is the endemic
+  equilibrium, which continues to exist algebraically for $R_0<1$ but
+  is unphysical ($S^*>1$, $I^*<0$).}\label{fig:sir_bifurcation_comic}
+\end{figure}
 
 \section{A driven epidemic model}
 Many infectious diseases are seasonal (e.g.~measles and influenza),
