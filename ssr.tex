@@ -137,7 +137,7 @@ identical, we no longer get a clean picture:
 Say we know $\omega_t$ and we have many records of $\omega_s,
 s<t$. What we do not have is access to $T$ itself. How would we
 predict $\omega_{t+1}$? Find $t^\star = \arg\min_{s<t}
-\|\omega_s - \omega_t\|$ and predict $\omega_{t+1} \approx
+\|\omega_s - \omega_t\|$ and predict $\hat\omega_{t+1} \approx
 \omega_{t^\star +1}$.
 
 
@@ -202,16 +202,19 @@ ways, and both are ruled out by a dimension count once $E>2d$.
   $(\omega_s,\omega_t)\in\Omega\times\Omega$. With $E>2d$ this is
   \emph{overdetermined} --- generically, more equations than degrees
   of freedom means no solutions.
-\item \textbf{Immersion.} Let $J$ be the Jacobian of the delay map
-  $\omega_t\mapsto x_t$ at $\omega_t$: its $k$-th row is the gradient
-  of $\omega\mapsto X(T^{-kL}\omega)$ at $\omega_t$, for
-  $k=0,\dots,E-1$. The map fails to be an immersion at $\omega_t$ when
-  $J$ has a nonzero kernel, i.e.\ some $v\ne0$ makes all $E$ of these
-  directional derivatives vanish at once. The unknowns
-  are the point $\omega_t$ ($d$ dimensions) and the direction ($d-1$
-  coordinates, since we normalize. This amounts to $2d-1$ degrees of
-  freedom. Generically, $E$ independent conditions on $2d-1$ unknowns
-  have no solution once $E\geq 2d$, so immersion requires $E>2d$.
+\item \textbf{Immersion.} Let $J\in\mathbb{R}^{E\times d}$ be the
+  Jacobian of the delay map $\omega_t\mapsto x_t$ at $\omega_t$%% : its
+  %% $k$-th row is the gradient of $\omega\mapsto X(T^{-k}\omega)$ at
+  %% $\omega_t$, for $k=0,\dots,E-1$.
+  The delay map fails to be an immersion when $J$ has a nonzero
+  kernel, i.e.~for some $v\in\mathbb{R}^d$, $v\ne0$ we get
+  $Jv=0$. Since only $v$'s direction matters it has $d-1$ free
+  coordinates. But $J$ varies with $\omega_t$, giving $d$ more degrees
+  of freedom. So the unknowns are the pair $(\omega_t,v)$ with
+  $d+(d-1)=2d-1$ degrees of freedom. The constraints are the $E$
+  equations $Jv=0$. Generically, $E$ independent conditions on $2d-1$
+  unknowns have no solution once $E\geq 2d$, so immersion requires
+  $E>2d$.
 \end{itemize}
 
 %% Two honest caveats. First, ``generically'' is doing real work: making
@@ -239,11 +242,11 @@ We observe $X_s, E-1 \leq s\leq t$ and would like to forecast
 $X_{t+1}$. We take an approach analogous to the one we took in
 Section~\ref{subsec:pred}:
 \begin{enumerate}
-  \item Build $x_s = (X_s, X_{s-1},\dots, X_{s-(E-1)})$ for $ E-1 \leq s \leq t$.
+  \item Build $x_s = (X_s, X_{s-1},\dots, X_{s-E+1)})$ for $ E-1 \leq s \leq t$.
   \item Find $s^\star = \arg \min_{E-1 \leq s < t} \|x_s - x_t\|$
     (excluding $s=t$, whose distance to itself is zero and whose
     successor is unknown).
-  \item Forecast $X_{t+1} \approx X_{s^\star+1}$.
+  \item Forecast $\hat X_{t+1} \approx X_{s^\star+1}$.
 \end{enumerate}
 
 %% How far ahead can this work? Take two states that start out

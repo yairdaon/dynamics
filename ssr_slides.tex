@@ -53,7 +53,7 @@ predict $\omega_{t+1}$?
 \pause
 
 Find $t^\star = \arg\min_{s<t}
-\|\omega_s - \omega_t\|$ and predict $\omega_{t+1} \approx
+\|\omega_s - \omega_t\|$ and predict $\hat\omega_{t+1} \approx
 \omega_{t^\star +1}$.
 \end{frame}
 
@@ -150,11 +150,11 @@ $x_t \mapsto \omega_t$ defined on the image).
 \begin{frame}
 \frametitle{Prediction, revisited}
 \begin{enumerate}
-  \item Build $x_s = (X_s, X_{s-1},\dots, X_{s-(E-1)})$ for $ E-1 \leq s \leq t$.
+  \item Build $x_s = (X_s, X_{s-1},\dots, X_{s-E+1)})$ for $ E-1 \leq s \leq t$.
   \item Find $s^\star = \arg \min_{E-1 \leq s < t} \|x_s - x_t\|$
     (excluding $s=t$, whose distance to itself is zero and whose
     successor is unknown).
-  \item Forecast $X_{t+1} \approx X_{s^\star+1}$.
+  \item Forecast $\hat X_{t+1} \approx X_{s^\star+1}$.
 \end{enumerate}
 \end{frame}
 
