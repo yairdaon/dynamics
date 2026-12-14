@@ -218,7 +218,7 @@ S-\gamma)=0$. For $R_0<1$, $\dot I<0$ everywhere and $I$ decreases
 monotonically.
 
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{visualizations/sir_phase_portrait.pdf}
 \caption{Phase portraits of the basic SIR model in the $(S,I)$ plane,
@@ -290,7 +290,7 @@ of the SIR model with demographics. Whenever $R_0>1$, the DFE is a
 saddle and the endemic equilibrium is a stable spiral. Whenever
 $R_0<1$, the DFE is the only equilibrium and is stable.
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{visualizations/sir_dfe_phase_portrait.pdf}
 \caption{Phase portraits of the SIR model with demographics, for
@@ -304,7 +304,7 @@ endemic equilibria as $R_0$ decreases through $1$. When the observed
 behavior changes qualitatively - we are observing a
 \emph{bifurcation}. Specifically, this is a \emph{transcritical}
 bifurcation.
-\begin{figure}[h]
+\begin{figure}[H]
 \begin{adjustwidth}{-0.75in}{-0.75in}
 \centering
 \includegraphics[width=\linewidth]{visualizations/sir_bifurcation_comic.pdf}
@@ -316,39 +316,6 @@ bifurcation.
   unstable. The open marker in the rightmost panel is the endemic
   equilibrium, which continues to exist algebraically for $R_0<1$ but
   is unphysical ($S^*>1$, $I^*<0$).}\label{fig:sir_bifurcation_comic}
-\end{figure}
-
-\section{A driven epidemic model}
-Many infectious diseases are seasonal (e.g.~measles and influenza),
-since transmission varies in time. We let $\beta$ vary
-periodically in time:
-\[
-\beta_t = \beta_0\big(1+\beta_1\cos(2\pi t)\big),
-\]
-This is a \emph{driven}, or \emph{forced} system, with $t$ in years,
-$\beta_0>0$ the baseline transmission rate, and $\beta_1\in[0,1)$ the
-amplitude of seasonal forcing. Substituting into the demographic SIR
-system:
-\begin{align*}
-\dot S &= \mu(1-S) - \beta_t\, S I, \\
-\dot I &= \beta_t\, S I - (\gamma+\mu) I, \\
-\dot R &= \gamma I - \mu R.
-\end{align*}
-%% This is a purely deterministic system, driven by a perfectly periodic
-%% $\beta_t$, with no noise anywhere --- yet, for suitable parameters, it
-
-
-%% produces recurring outbreaks that are not all the same size:
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.8\linewidth]{visualizations/driven_sir.pdf}
-\caption{\label{fig:driven_sir}A biennial cycle: one large outbreak (red), one small (blue),
-repeating exactly every two years ($\log$ scale --- the small
-outbreaks are $\sim\!15\times$ smaller). Parameters: $\mu=0.02\,\text{yr}^{-1}$,
-$\gamma=365/13\,\text{yr}^{-1}$ (13-day infectious period), $R_0=17$
-(so $\beta_0=R_0(\gamma+\mu)\approx477.6\,\text{yr}^{-1}$),
-$\beta_1=0.185$.}
 \end{figure}
 
 %% \section{Adding an incubation stage: the SEIR model}

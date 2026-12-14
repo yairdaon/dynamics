@@ -1,44 +1,145 @@
 \chapter{State-Space Reconstruction}
 
-\section{States and Dynamics}
+\section{A driven epidemic model}
+Many infectious diseases are seasonal (e.g.~measles and influenza),
+since transmission varies in time. We let $\beta$ vary
+periodically in time:
+\[
+\beta_t = \beta_0\big(1+\beta_1\cos(2\pi t)\big).
+\]
+This is a \emph{driven}, or \emph{forced} system, with $t$ in years,
+$\beta_0>0$ the baseline transmission rate, and $\beta_1\in[0,1)$ the
+amplitude of seasonal forcing. Substituting into the demographic SIR
+system:
+\begin{align}\label{eq:driven}
+  \begin{split}
+    \dot S &= \mu(1-S) - \beta_t\, S I, \\
+    \dot I &= \beta_t\, S I - (\gamma+\mu) I, \\
+    \dot R &= \gamma I - \mu R.
+  \end{split}
+\end{align}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\linewidth]{visualizations/driven_sir_annual.pdf}
+\caption{\label{fig:driven_sir_annual}An annual cycle for the model in
+  Eq.~\eqref{eq:driven}. Parameters: $\mu=0.02\,\text{yr}^{-1}$,
+  $\gamma=365/13\,\text{yr}^{-1}$ (13-day infectious period),
+  $\beta_0\approx477.6\,\text{yr}^{-1}$ so that
+  $R_0=\beta_0/(\gamma+\mu)=17$, $\beta_1=0.05$.}
+\end{figure}
+
+\subsection{States and dynamics}
 Define $\phi_t :=2\pi t \bmod 2\pi$. If we know $S, I$ and $\phi$ at
 one time point we fully know the future. The \emph{state-space} of the
-system is
+system is the set of all such triples,
 \[
-\Omega = (S,I,\phi) \in \mathbb{R}^2\times \mathbb{S}^1.
+\Omega = \mathbb{R}^2\times \mathbb{S}^1, \qquad \omega = (S,I,\phi)
+\in \Omega.
 \]
 To find $\omega_{t+1} = (S_{t+1}, I_{t+1}, \phi_{t+1})$ from $\omega_t =
 (S_t, I_t, \phi_t)$ we integrate the SIR equations. This \emph{law}
 is encapsulated in an operator $T\omega_t = \omega_{t+1}$.
 
 \begin{definition}
-  A \emph{dynamical system} is a pair $(\Omega, T)$ where $\Omega$
+  A \emph{dynamical system} is a pair $(\Omega, T)$ where $\Omega$ is
   called the \emph{state-space} and $T:\Omega \to \Omega$ is the
   \emph{law} of the dynamics.
 \end{definition}
+Here is a nice visualization of dynamical systems and observables
+\url{https://www.youtube.com/watch?v=fevurdpiRYg}.
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
-\begin{minipage}{0.48\linewidth}
-\includegraphics[width=\linewidth]{visualizations/driven_sir.pdf}
-\end{minipage}
-\hfill
-\begin{minipage}{0.48\linewidth}
-\includegraphics[width=\linewidth]{visualizations/sir_state_space.pdf}
-\end{minipage}
-\caption{The trajectory of the driven SIR model in time (left) and in
-  state-space $(S,I,\phi)$ (right). Same parameters as
-  Figure~\ref{fig:driven_sir}, \textcolor{red}{red} = large outbreak
-  year, \textcolor{blue}{blue} = small).}
+%% \begin{minipage}{0.48\linewidth}
+%% \includegraphics[width=\linewidth]{visualizations/driven_sir_annual.pdf}
+%% \end{minipage}
+%% \hfill
+%% \begin{minipage}{0.48\linewidth}
+\includegraphics[width=0.65\linewidth]{visualizations/sir_state_space_annual.pdf}
+%% \end{minipage}
+\caption{\label{fig:state_space_annual}The trajectory of the driven
+  SIR model in state-space $(S,I,\phi)$. $I, S$ are on a lograithmic scale}
 \end{figure}
 
-\subsection{Prediction}\label{subsec:pred}
+
+\section{Biennial forcing: period doubling}
+Increase the forcing amplitude to $\beta_1=0.185$, and the annual
+cycle of Figure~\ref{fig:driven_sir_annual} is becomes a biennial
+cycle.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\linewidth]{visualizations/driven_sir_biennial.pdf}
+\caption{\label{fig:driven_sir_biennial}A biennial cycle: one large
+  outbreak (red), one small (blue), repeating every two years ($\log$
+  scale). Same parameters as Figure~\ref{fig:driven_sir_annual},
+  except $\beta_1=0.185$.}
+\end{figure}
+
+The forcing period did not change, yet the annual cycle has lost
+stability through a \emph{period-doubling} bifurcation. The new orbit
+takes two forcing periods.
+
+\subsection{States and dynamics}
+The state-space is still the same, namely $\Omega=\mathbb{R}^2\times
+\mathbb{S}^1$. The law $T$ is the same, now with a different
+$\beta_1$. The orbit now consists of two loops instead of the single
+loop of Figure~\ref{fig:state_space_annual}:
+
+\begin{figure}[H]
+%% \centering
+%% \begin{minipage}{0.48\linewidth}
+%% \includegraphics[width=\linewidth]{visualizations/driven_sir_biennial.pdf}
+%% \end{minipage}
+%% \hfill
+%% \begin{minipage}{0.48\linewidth}
+\includegraphics[width=0.65\linewidth]{visualizations/sir_state_space_biennial.pdf}
+%% \end{minipage}
+\caption{\label{fig:state_space_biennial}The trajectory of the driven
+  SIR model in state-space $(S,I,\phi)$.  same parameters as
+  Figure~\ref{fig:driven_sir_biennial}.  \textcolor{red}{red} =
+  large-outbreak year, \textcolor{blue}{blue} = small-outbreak
+  year. Compare to Figure~\ref{fig:state_space_annual}: the orbit now
+  needs two laps in $\phi$ to close.}
+\end{figure}
+
+
+\subsection{Chaos}
+Push $\beta_1$ in Eq.~\eqref{eq:driven} further still, to
+$\beta_1=0.3$, and periodicity is lost entirely:
+Figure~\ref{fig:driven_sir_chaos} shows $I(t)$ --- no two years look
+alike, and the trajectory never repeats.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\linewidth]{visualizations/driven_sir_chaos_timeseries.pdf}
+\caption{\label{fig:driven_sir_chaos}$I(t)$ for the driven SIR model
+  with $\beta_1=0.3$ ($\log$ scale). Same parameters as
+  Figure~\ref{fig:driven_sir_annual}, except $\beta_1$. Unlike the
+  annual or biennial cycles, the trajectory never repeats.}
+\end{figure}
+
+The state-space is still the same, $\Omega=\mathbb{R}^2\times
+\mathbb{S}^1$; only $\beta_1$ changed. But since no two years are
+identical, we no longer get a clean picture:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\linewidth]{visualizations/driven_sir_chaos_raw.pdf}
+\caption{\label{fig:chaos_raw}The native state $(S,I,\phi)$ of the
+  chaotic driven SIR model, 40 years overlaid. Same parameters as
+  Figure~\ref{fig:driven_sir_chaos}. This view is essentially
+  incomprehensible.}
+\end{figure}
+
+\section{Prediction}\label{subsec:pred}
 Say we know $\omega_t$ and we have many records of $\omega_s,
 s<t$. What we do not have is access to $T$ itself. How would we
-predict $\omega_{t+1}$? Easy: find $t^\star = \arg\min_{s<t}
+predict $\omega_{t+1}$? Find $t^\star = \arg\min_{s<t}
 \|\omega_s - \omega_t\|$ and predict $\omega_{t+1} \approx
 \omega_{t^\star +1}$.
+
 
 \section{Takens' theorem}
 \begin{definition}
@@ -47,30 +148,52 @@ predict $\omega_{t+1}$? Easy: find $t^\star = \arg\min_{s<t}
   X(\omega_t)$.
 \end{definition}
 
-In many applications we do not have access to neither $T$ nor to
+In many applications we have access to neither $T$ nor
 $\Omega$. However, we may have records of some observable(s). Let
 $X_t$ be an observed quantity (e.g.\ fraction of infecteds $I_t$), fix
-a lag $L$ and an \emph{embedding dimension} $E$. The \emph{delay
-vector} is
+an \emph{embedding dimension} $E$. The \emph{delay vector} is
 \[
-x_t = \big(X_t,\,X_{t-L},\,\dots, X_{t-(E-1)L}\big).
+x_t = \big(X_t,\,X_{t-1},\,\dots, X_{t-E+1}\big).
 \]
-It is easiest to take $L$ to be the spacing between observations
-(i.e.~inverse of the sampling rate).
+%% It is easiest to take $L$ to be the spacing between observations
+%% (i.e.~inverse of the sampling rate).
 
 \begin{theorem}[Takens, 1981]
-Let $(\Omega, T)$ a dynamical system, $d=\dim \Omega$ and $X:\Omega
-\to \mathbb{R}$ an observable, $L>0$ some lag, and $E>2d$. Then, generically, the
-map $x_t \to \omega_t$ is a diffeomorphism (everywhere differentiable
-with an inverse which is also everywhere differentiable). 
+Let $\Omega$ be a compact smooth manifold of dimension $d$, $T:\Omega
+\to \Omega$ a diffeomorphism, $X:\Omega \to \mathbb{R}$ a smooth
+observable, and $E>2d$. Then, for generic pairs $(T,X)$, the delay map
+$\omega_t \mapsto x_t$ is an \emph{embedding}: a diffeomorphism of
+$\Omega$ onto its image (smooth, one-to-one, and with a smooth inverse
+$x_t \mapsto \omega_t$ defined on the image).
 \end{theorem}
-In light of Takens' Theorem, we call $x_t$ \emph{reconstructed
-states}. We denote the set of all reconstructed states $M_X := \{x_s:
-s\leq t\}$.
+Here is a nice visualization of Takens' Theorem:
+\url{https://www.youtube.com/watch?v=QQwtrWBwxQg}.
+\begin{itemize}
+  \item \textbf{Manifold}: a space that locally looks like
+    $\mathbb{R}^d$ --- e.g.\ a curve, a surface, or our state-space
+    $\Omega = \mathbb{R}^2\times\mathbb{S}^1$.
+  \item \textbf{Dimension} $d$: how many coordinates are needed to
+    describe a state --- e.g.\ $d=3$ for $\omega=(S,I,\phi)$.
+  \item \textbf{Smooth}: differentiable as many times as we like.
+  \item \textbf{Diffeomorphism}: a smooth, invertible map whose
+    inverse is also smooth.
+  \item \textbf{Embedding}: a smooth map that is one-to-one and whose
+    derivative never collapses a direction, so it is a diffeomorphism
+    onto its image --- i.e.\ the image is a faithful, undistorted copy
+    of $\Omega$, with no self-crossings.
+  \item \textbf{Generic}: true for almost every choice of the relevant
+    data (here, the pair $(T,X)$) --- the conclusion of Takens'
+    Theorem may fail, but failures are ``small'' (negligible, not just
+    rare).
+\end{itemize}
+
+In light of Takens' Theorem, we call $x_t$ a \emph{reconstructed
+state}. We denote the set of all reconstructed states $M_X := \{x_s:
+E-1\leq s \leq t\}$.
 
 \subsection{Why $E>2d$? (dimension counting)}
-The map $x_t\to\omega_t$ can fail in two ways, and both are ruled out
-by a dimension count once $E>2d$.
+The delay map $\omega_t\mapsto x_t$ can fail to be an embedding in two
+ways, and both are ruled out by a dimension count once $E>2d$.
 
 \begin{itemize}
 \item \textbf{Injectivity.} $x_s=x_t$ for $s\ne t$ means $E$ equations
@@ -79,11 +202,16 @@ by a dimension count once $E>2d$.
   $(\omega_s,\omega_t)\in\Omega\times\Omega$. With $E>2d$ this is
   \emph{overdetermined} --- generically, more equations than degrees
   of freedom means no solutions.
-\item \textbf{Immersion.} The map fails to be locally invertible at
-  $\omega_t$ exactly when some direction $v\in T_{\omega_t}\Omega$ is
-  killed by all $E$ copies of $dX$ pulled back along the orbit. Again,
-  generically, requiring $E$ independent conditions to vanish on a
-  space of dimension $d-1$ forces $v=0$ once $E>2d$.
+\item \textbf{Immersion.} Let $J$ be the Jacobian of the delay map
+  $\omega_t\mapsto x_t$ at $\omega_t$: its $k$-th row is the gradient
+  of $\omega\mapsto X(T^{-kL}\omega)$ at $\omega_t$, for
+  $k=0,\dots,E-1$. The map fails to be an immersion at $\omega_t$ when
+  $J$ has a nonzero kernel, i.e.\ some $v\ne0$ makes all $E$ of these
+  directional derivatives vanish at once. The unknowns
+  are the point $\omega_t$ ($d$ dimensions) and the direction ($d-1$
+  coordinates, since we normalize. This amounts to $2d-1$ degrees of
+  freedom. Generically, $E$ independent conditions on $2d-1$ unknowns
+  have no solution once $E\geq 2d$, so immersion requires $E>2d$.
 \end{itemize}
 
 %% Two honest caveats. First, ``generically'' is doing real work: making
@@ -94,48 +222,46 @@ by a dimension count once $E>2d$.
 %% period, which is why Takens' hypotheses also constrain $T$ (finitely
 %% many such orbits, with non-resonant eigenvalues), not just $X$.
 
-\subsection{The Olsen--Schaffer attractor}
-Takens' theorem implies we can \emph{see} the state space of a system
-we are investigating: just plot the reconstructed states / delay
-vectors. For the SEIR model with measles parameters (Aron \& Schwartz),
-Olsen \& Schaffer (1990) reconstruct
-$\big(I_t,I_{t-L},I_{t-2L}\big)$, $L=3$ months:
 
-\begin{figure}[h]
+\subsection{Reconstructing the state-space of the chaotic SIR model}
+Let us revisit the messy state space via a delay-coordinate
+reconstruction, built from $I(t)$.
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.7\linewidth]{visualizations/os_attractor.pdf}
-\caption{\label{fig:os_attractor}Reconstructed attractor of the
-  seasonally forced SEIR model, measles parameters (Aron \& Schwartz,
-  as used by Olsen \& Schaffer 1990): $m=0.02\,\text{yr}^{-1}$
-  (birth/death rate), $a=35.84\,\text{yr}^{-1}$ (latent period),
-  $g=100\,\text{yr}^{-1}$ (infectious period),
-  $\beta_0=1800\,\text{yr}^{-1}$, $\beta_1=0.28$.}
+\includegraphics[width=0.6\linewidth]{visualizations/driven_sir_chaos_embedding.pdf}
+\caption{\label{fig:chaos_embedding}Delay-coordinate reconstruction
+  $(I_t,\,I_{t-L},\,I_{t-2L})$, $L=3$ months, of the same chaotic
+  trajectory as Figure~\ref{fig:chaos_raw}.}
 \end{figure}
 
 \subsection{Prediction, revisited}
-We observe $X_s, 0\leq s\leq t$ and would like to forecast
+We observe $X_s, E-1 \leq s\leq t$ and would like to forecast
 $X_{t+1}$. We take an approach analogous to the one we took in
 Section~\ref{subsec:pred}:
 \begin{enumerate}
   \item Build $x_s = (X_s, X_{s-1},\dots, X_{s-(E-1)})$ for $ E-1 \leq s \leq t$.
-  \item Find $\arg \min_{E-1 \leq s \leq t} \|x_s - x_t\|$.
-  \item Forecast $X_{s+1}$.
+  \item Find $s^\star = \arg \min_{E-1 \leq s < t} \|x_s - x_t\|$
+    (excluding $s=t$, whose distance to itself is zero and whose
+    successor is unknown).
+  \item Forecast $X_{t+1} \approx X_{s^\star+1}$.
 \end{enumerate}
 
-How far ahead can this work? Take two states that start out
-neighbors on the attractor and just let both evolve --- no
-re-forecasting --- and track how far apart they drift as a function
-of lead time:
+%% How far ahead can this work? Take two states that start out
+%% neighbors on the attractor and just let both evolve --- no
+%% re-forecasting --- and track how far apart they drift as a function
+%% of lead time:
 
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.7\linewidth]{visualizations/nn_prediction.pdf}
-\caption{\label{fig:nn_prediction}RMSE (on $\log_{10}I$) between two
-  initially-neighboring trajectories, as a function of forecast
-  horizon. Same reconstructed state space and parameters as
-  Figure~\ref{fig:os_attractor}. Growth is monotonic: nearby states on
-  a chaotic attractor diverge, which is exactly what bounds how far
-  ahead \emph{any} forecaster --- nearest-neighbor or otherwise --- can
-  see.}
-\end{figure}
+%% \begin{figure}[H]
+%% \centering
+%% \includegraphics[width=0.65\linewidth]{visualizations/nn_prediction.pdf}
+%% \caption{\label{fig:nn_prediction}RMSE (on $\log_{10}I$) between
+%%   initially-neighboring trajectories, averaged over many pairs (each
+%%   query state and its nearest neighbor in the library), as a function
+%%   of forecast horizon. Same reconstructed state space and parameters
+%%   as Figure~\ref{fig:os_attractor}. Over the 180-day horizon shown,
+%%   growth is monotonic: nearby states on
+%%   a chaotic attractor diverge, which is exactly what bounds how far
+%%   ahead \emph{any} forecaster --- nearest-neighbor or otherwise --- can
+%%   see.}
+%% \end{figure}
 

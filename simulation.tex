@@ -28,7 +28,7 @@ def euler(S0, I0, beta, gamma, dt, n):
 Figure~\ref{fig:euler_basic} shows $I$ computed this way, for three
 step sizes.
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.6\linewidth]{visualizations/euler_basic.pdf}
 \caption{\label{fig:euler_basic}Euler's method applied to the basic
@@ -123,7 +123,7 @@ $dt=0.5$ day vs.~$dt=15$ days. The step $I_{t+\Delta t} = I_t + (\beta
 S_t I_t - \gamma I_t)\Delta t$ may overshoot past zero. We can fix
 this by taking a smaller $dt$, or by a log-transformation, as we describe next.
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.6\linewidth]{visualizations/euler_instability.pdf}
 \caption{\label{fig:euler_instability}Euler's method with $dt=0.5$

@@ -1,0 +1,161 @@
+\documentclass{beamer}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\setbeamertemplate{navigation symbols}{}
+
+\begin{document}
+
+% the driven sir model
+\begin{frame}
+\frametitle{The driven SIR model}
+\[
+\beta_t = \beta_0\big(1+\beta_1\cos(2\pi t)\big).
+\]
+\begin{align*}
+  \dot S &= \mu(1-S) - \beta_t\, S I, \\
+  \dot I &= \beta_t\, S I - (\gamma+\mu) I, \\
+  \dot R &= \gamma I - \mu R.
+\end{align*}
+\end{frame}
+
+% the annual cycle of log I
+\begin{frame}
+\frametitle{The annual cycle ($\beta_1=0.05$)}
+\centering
+\includegraphics[width=0.9\linewidth]{visualizations/driven_sir_annual.pdf}
+\end{frame}
+
+% the definition of a dynamical system
+\begin{frame}
+\frametitle{Dynamical systems}
+\begin{definition}
+  A \emph{dynamical system} is a pair $(\Omega, T)$ where $\Omega$ is
+  called the \emph{state-space} and $T:\Omega \to \Omega$ is the
+  \emph{law} of the dynamics.
+\end{definition}
+\end{frame}
+
+% url: visualization of dynamical systems and observables
+\begin{frame}
+\frametitle{Dynamical systems and observables}
+\centering
+\url{https://www.youtube.com/watch?v=fevurdpiRYg}
+\end{frame}
+
+% prediction
+\begin{frame}
+\frametitle{Prediction}
+Say we know $\omega_t$ and we have many records of $\omega_s,
+s<t$. What we do not have is access to $T$ itself. How would we
+predict $\omega_{t+1}$?
+\pause
+
+Find $t^\star = \arg\min_{s<t}
+\|\omega_s - \omega_t\|$ and predict $\omega_{t+1} \approx
+\omega_{t^\star +1}$.
+\end{frame}
+
+% the state space of the driven sir model
+\begin{frame}
+\frametitle{The state space of the driven SIR model}
+Define $\phi_t :=2\pi t \bmod 2\pi$. If we know $S, I$ and $\phi$ at
+one time point we fully know the future. The \emph{state-space} of the
+system is the set of all such triples,
+\[
+\Omega = \mathbb{R}^2\times \mathbb{S}^1, \qquad \omega = (S,I,\phi)
+\in \Omega.
+\]
+To find $\omega_{t+1} = (S_{t+1}, I_{t+1}, \phi_{t+1})$ from $\omega_t =
+(S_t, I_t, \phi_t)$ we integrate the SIR equations. This \emph{law}
+is encapsulated in an operator $T\omega_t = \omega_{t+1}$.
+\end{frame}
+
+% the trajectory in state space
+\begin{frame}
+\frametitle{The trajectory in state space ($\beta_1=0.05$)}
+\begin{tikzpicture}[remember picture, overlay]
+\node[anchor=south east, yshift=0.2cm, xshift=-0.3cm] at (current page.south east)
+  {\includegraphics[width=0.68\linewidth]{visualizations/sir_state_space_annual.pdf}};
+\node[anchor=north west, yshift=-1.6cm, xshift=0.3cm] at (current page.north west)
+  {\includegraphics[width=0.68\linewidth]{visualizations/driven_sir_annual.pdf}};
+\end{tikzpicture}
+\end{frame}
+
+% the biennial cycle
+\begin{frame}
+\frametitle{The biennial cycle ($\beta_1=0.185$)}
+\centering
+\includegraphics[width=0.9\linewidth]{visualizations/driven_sir_biennial.pdf}
+\end{frame}
+
+% the biennial cycle in state space
+\begin{frame}
+\frametitle{The biennial cycle in state space ($\beta_1=0.185$)}
+\begin{tikzpicture}[remember picture, overlay]
+\node[anchor=south east, yshift=0.2cm, xshift=-0.3cm] at (current page.south east)
+  {\includegraphics[width=0.68\linewidth]{visualizations/sir_state_space_biennial.pdf}};
+\node[anchor=north west, yshift=-1.6cm, xshift=0.3cm] at (current page.north west)
+  {\includegraphics[width=0.68\linewidth]{visualizations/driven_sir_biennial.pdf}};
+\end{tikzpicture}
+\end{frame}
+
+% the chaotic trajectory
+\begin{frame}
+\frametitle{The chaotic trajectory ($\beta_1=0.3$)}
+\centering
+\includegraphics[width=0.9\linewidth]{visualizations/driven_sir_chaos_timeseries.pdf}
+\end{frame}
+
+% the chaotic trajectory/ies in state space
+\begin{frame}
+\frametitle{The chaotic trajectory in state space ($\beta_1=0.3$)}
+\begin{tikzpicture}[remember picture, overlay]
+\node[anchor=south east, yshift=0.2cm, xshift=-0.3cm] at (current page.south east)
+  {\includegraphics[width=0.68\linewidth]{visualizations/driven_sir_chaos_raw.pdf}};
+\node[anchor=north west, yshift=-1.6cm, xshift=0.3cm] at (current page.north west)
+  {\includegraphics[width=0.68\linewidth]{visualizations/driven_sir_chaos_timeseries.pdf}};
+\end{tikzpicture}
+\end{frame}
+
+% a statement of takens theorem
+\begin{frame}
+\frametitle{Takens' theorem}
+\begin{theorem}[Takens, 1981]
+Let $\Omega$ be a compact smooth manifold of dimension $d$, $T:\Omega
+\to \Omega$ a diffeomorphism, $X:\Omega \to \mathbb{R}$ a smooth
+observable, and $E>2d$. Then, for generic pairs $(T,X)$, the delay map
+$\omega_t \mapsto x_t$ is an \emph{embedding}: a diffeomorphism of
+$\Omega$ onto its image (smooth, one-to-one, and with a smooth inverse
+$x_t \mapsto \omega_t$ defined on the image).
+\end{theorem}
+\end{frame}
+
+% url: visualization of takens' theorem
+\begin{frame}
+\frametitle{Takens' theorem}
+\centering
+\url{https://www.youtube.com/watch?v=QQwtrWBwxQg}
+\end{frame}
+
+% the reconstructed state space
+\begin{frame}
+\frametitle{The reconstructed state space ($\beta_1=0.3$)}
+\centering
+\includegraphics[width=0.75\linewidth]{visualizations/driven_sir_chaos_embedding.pdf}
+\end{frame}
+
+% prediction, revisited
+\begin{frame}
+\frametitle{Prediction, revisited}
+\begin{enumerate}
+  \item Build $x_s = (X_s, X_{s-1},\dots, X_{s-(E-1)})$ for $ E-1 \leq s \leq t$.
+  \item Find $s^\star = \arg \min_{E-1 \leq s < t} \|x_s - x_t\|$
+    (excluding $s=t$, whose distance to itself is zero and whose
+    successor is unknown).
+  \item Forecast $X_{t+1} \approx X_{s^\star+1}$.
+\end{enumerate}
+\end{frame}
+
+\end{document}
